@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>陆安 · 求职看板</title>
+<style>
+  :root{
+    --ink:#1c1c1c; --muted:#6f6f6f; --line:#e3ded2; --bg:#faf8f3;
+    --card:#ffffff; --accent:#2e4a3c; --accent-soft:#eef2ee;
+    --warn:#a4622a; --bad:#9c3b32; --good:#3d6b4f;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,"PingFang SC","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;
+    font-size:14px;line-height:1.55;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1080px;margin:0 auto;padding:28px 22px 80px}
+  h1{font-size:26px;margin:0;letter-spacing:.06em}
+  h2{font-size:16px;margin:0 0 12px;letter-spacing:.02em}
+  h3{font-size:14px;margin:0 0 6px}
+  .sub{color:var(--muted);font-size:12.5px;margin-top:4px}
+  .top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;
+    border-bottom:1.5px solid var(--accent);padding-bottom:12px;margin-bottom:18px}
+  .top .right{text-align:right;font-size:12.5px;color:var(--muted)}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+  .stat .n{font-size:26px;font-weight:600;letter-spacing:.02em}
+  .stat .t{font-size:12px;color:var(--muted);margin-top:2px}
+  .stat .bar{height:4px;background:#eee8dc;border-radius:3px;margin-top:10px;overflow:hidden}
+  .stat .bar > i{display:block;height:100%;background:var(--accent);width:0}
+  .grid2{display:grid;grid-template-columns:1.05fr .95fr;gap:16px;margin-bottom:18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 18px 16px}
+  .card.tight{padding:14px 16px}
+  .tasklist{list-style:none;margin:0;padding:0}
+  .tasklist li{display:flex;align-items:flex-start;gap:9px;padding:6px 0;border-bottom:1px dashed #eee8dc}
+  .tasklist li:last-child{border-bottom:none}
+  .tasklist input{margin-top:3px;accent-color:var(--accent)}
+  .tasklist label{cursor:pointer}
+  .tasklist .done{color:#9a9a9a;text-decoration:line-through}
+  .tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:20px;
+    background:var(--accent-soft);color:var(--accent);margin-left:6px;vertical-align:1px}
+  .tabs{display:flex;gap:6px;margin:6px 0 14px;flex-wrap:wrap}
+  .tabs button{border:1px solid var(--line);background:#fff;color:var(--muted);
+    padding:7px 14px;border-radius:20px;cursor:pointer;font-size:13px}
+  .tabs button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{text-align:left;font-weight:600;color:var(--muted);font-size:11.5px;
+    letter-spacing:.04em;border-bottom:1px solid var(--line);padding:8px 6px;white-space:nowrap}
+  td{padding:9px 6px;border-bottom:1px solid #f0ece3;vertical-align:top}
+  tr:hover td{background:#fdfcf9}
+  select,input,textarea{font:inherit;font-size:13px;border:1px solid var(--line);
+    border-radius:6px;padding:4px 6px;background:#fff;color:var(--ink)}
+  input:focus,select:focus,textarea:focus{outline:1.5px solid #b9c8bc;border-color:#b9c8bc}
+  .btn{background:var(--accent);color:#fff;border:none;border-radius:6px;
+    padding:7px 14px;font-size:13px;cursor:pointer}
+  .btn.ghost{background:#fff;color:var(--accent);border:1px solid var(--accent)}
+  .btn.mini{padding:3px 8px;font-size:12px}
+  .btn.link{background:none;border:none;color:var(--bad);cursor:pointer;font-size:12px;padding:0}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .form{display:grid;grid-template-columns:1.1fr 1.3fr .7fr .8fr .8fr 1fr auto;gap:8px;margin-bottom:12px}
+  .form input,.form select{width:100%}
+  .empty{color:#9a9a9a;font-size:13px;padding:16px 0;text-align:center}
+  .pill{font-size:11px;padding:2px 8px;border-radius:20px;white-space:nowrap}
+  .s-待投{background:#f1efe9;color:#777}
+  .s-已投{background:#e9eef7;color:#3c5a86}
+  .s-一面{background:#e9f2ec;color:#3d6b4f}
+  .s-二面{background:#dcebe1;color:#2f5a41}
+  .s-终面{background:#d3e6da;color:#244b36}
+  .s-Offer{background:#2e4a3c;color:#fff}
+  .s-已挂{background:#f6e7e5;color:#9c3b32}
+  .co{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px}
+  .co .item{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px dashed #f0ece3;font-size:13px}
+  .co .item .name{flex:1}
+  .co .item .ver{font-size:11px;color:var(--muted)}
+  .co .item input{accent-color:var(--accent)}
+  .tier{margin:14px 0 6px;font-size:12px;color:var(--accent);font-weight:600;letter-spacing:.04em}
+  .qa{border-bottom:1px solid #f0ece3;padding:10px 0}
+  .qa:last-child{border-bottom:none}
+  .qa .q{font-weight:600}
+  .qa .a{color:#444;font-size:13px;margin-top:4px}
+  .hint{background:#fdf8ee;border:1px solid #efe3c9;border-radius:8px;padding:10px 12px;font-size:13px;color:#6b5a35}
+  .warnline{color:var(--warn);font-size:12.5px}
+  footer{margin-top:26px;color:#9a9a9a;font-size:11.5px;text-align:center}
+  .hide{display:none}
+  @media (max-width:820px){
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .grid2{grid-template-columns:1fr}
+    .form{grid-template-columns:1fr 1fr}
+    .co{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <div>
+      <h1>陆安 · 求职看板</h1>
+      <div class="sub" id="weekline">第 1 周 · 目标：每周 10 份有效投递 / 3 个内推 / 2 个面试</div>
+    </div>
+    <div class="right">
+      <div id="today"></div>
+      <div style="margin-top:6px">
+        <button class="btn ghost mini" onclick="exportData()">导出备份</button>
+        <button class="btn ghost mini" onclick="document.getElementById('imp').click()">导入</button>
+        <input type="file" id="imp" accept="application/json" class="hide" onchange="importData(this)">
+      </div>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="n" id="s-app">0</div><div class="t">本周有效投递</div>
+      <div class="bar"><i id="b-app"></i></div></div>
+    <div class="stat"><div class="n" id="s-ref">0</div><div class="t">本周内推</div>
+      <div class="bar"><i id="b-ref"></i></div></div>
+    <div class="stat"><div class="n" id="s-int">0</div><div class="t">在谈（一面及以上）</div>
+      <div class="bar"><i id="b-int"></i></div></div>
+    <div class="stat"><div class="n" id="s-all">0</div><div class="t">累计岗位</div>
+      <div class="bar"><i id="b-all"></i></div></div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h2>今天要做的<span class="tag" id="daytagname"></span></h2>
+      <ul class="tasklist" id="tasks"></ul>
+      <div class="row" style="margin-top:10px">
+        <input id="newtask" placeholder="加一条自己的待办…" style="flex:1">
+        <button class="btn mini" onclick="addTask()">添加</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>本周提醒</h2>
+      <div id="advice" class="hint">开始记录后，这里会按你的数据给建议。</div>
+      <div style="margin-top:12px;font-size:12.5px;color:var(--muted)">
+        <div>· 固定节拍：周一筛 JD / 周二至周四投递 / 周四信息面试 / 周五复盘</div>
+        <div>· 一家公司只投一个简历版本</div>
+        <div>· 面试前 10 分钟过一遍「面试准备」里的三道题</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="on" data-tab="pipe" onclick="switchTab('pipe',this)">投递管道</button>
+    <button data-tab="co" onclick="switchTab('co',this)">目标公司</button>
+    <button data-tab="prep" onclick="switchTab('prep',this)">面试准备</button>
+    <button data-tab="review" onclick="switchTab('review',this)">复盘</button>
+  </div>
+
+  <!-- 管道 -->
+  <div class="card" id="tab-pipe">
+    <h2>投递管道</h2>
+    <div class="form">
+      <input id="f-co" placeholder="公司">
+      <input id="f-role" placeholder="岗位">
+      <select id="f-ver"><option value="A">A 商品</option><option value="B">B 电商</option><option value="C">C 内容</option></select>
+      <select id="f-ch"><option>内推</option><option>猎头</option><option>官网</option><option>招聘App</option></select>
+      <button class="btn" onclick="addJob()">加入</button>
+    </div>
+    <table>
+      <thead><tr>
+        <th style="width:18%">公司</th><th style="width:24%">岗位</th><th style="width:7%">版本</th>
+        <th style="width:9%">渠道</th><th style="width:10%">状态</th><th style="width:14%">下一步</th><th style="width:10%">日期</th><th></th>
+      </tr></thead>
+      <tbody id="pipebody"></tbody>
+    </table>
+    <div class="empty" id="pipeempty">还没有记录。先加 3 个今天要投的岗位。</div>
+  </div>
+
+  <!-- 公司 -->
+  <div class="card hide" id="tab-co">
+    <h2>目标公司清单</h2>
+    <div class="sub" style="margin-bottom:10px">勾选 = 已建档；点「+」直接加入投递管道。</div>
+    <div id="colist"></div>
+  </div>
+
+  <!-- 面试 -->
+  <div class="card hide" id="tab-prep">
+    <h2>面试准备</h2>
+    <div class="qa"><div class="q">1. 为什么创业两年又回企业？</div>
+      <div class="a">别说“创业难”。说：<b>我想把一个品牌做深，而不是同时服务十个。</b> 创业让我看到品牌最真实的难题，现在我想回到一个有资源的组织里，把一件事做透。</div></div>
+    <div class="qa"><div class="q">2. 你没有甲方 P&L 经验。</div>
+      <div class="a">接住：<b>企鹅 6 年我负责 70% 销售额，那是一门生意的 P&L 的一部分；在平台我看了上万商家的账。</b> 我缺的是大公司的流程，不是生意判断。</div></div>
+    <div class="qa"><div class="q">3. 为什么离开平台？</div>
+      <div class="a">平台让我看全局，但我想对结果负责。<b>离结果越近，判断越值钱。</b></div></div>
+    <div class="qa"><div class="q">4. 你最大的短板是什么？</div>
+      <div class="a">没有管过千万级投放预算（如属实）。所以我更依赖内容和选品，而不是买量；如果岗位需要，我能在 3 个月内补上投放的基本功。</div></div>
+    <div class="qa"><div class="q">5. 你期望薪资？</div>
+      <div class="a"><b>不说降 20%。</b> 说：我看重这个岗位三五年后的位置，package 可以谈，但希望总包里有一部分和长期绑定。</div></div>
+    <div class="qa"><div class="q">6. 你对我们品牌的理解？</div>
+      <div class="a">三段式：这个品类现在卡在哪（渠道/价格带/内容）→ 我会先动哪一件事 → 三个月能看到什么。</div></div>
+
+    <h2 style="margin-top:22px">酒水/餐饮岗要补的三块</h2>
+    <div class="qa"><div class="q">成本卡</div><div class="a">一杯酒的成本 = 原料 + 损耗 + 杯具 + 人工分摊；毛利率 =（售价 − 成本）/ 售价。先算清楚一杯赚多少，再谈卖多少。</div></div>
+    <div class="qa"><div class="q">菜单工程</div><div class="a">按销量 × 毛利分四象限：明星（高销高毛利）主推、金牛（高销低毛利）控成本、问题（低销高毛利）做推荐、瘦狗（低销低毛利）淘汰。</div></div>
+    <div class="qa"><div class="q">杯卖 vs 瓶卖</div><div class="a">杯卖提客单、控损耗（开瓶后 2–3 天），瓶卖做毛利和收藏；开瓶费、氧化损耗、周转天数要一起算。</div></div>
+  </div>
+
+  <!-- 复盘 -->
+  <div class="card hide" id="tab-review">
+    <h2>复盘</h2>
+    <div class="sub" style="margin-bottom:12px">只看三个数：投递量（投入）、一面数（产出）、转化率（问题在哪）。</div>
+    <div id="funnel" style="font-size:13.5px;line-height:2"></div>
+    <div id="diag" class="hint" style="margin-top:14px"></div>
+    <div style="margin-top:16px;font-size:12.5px;color:var(--muted)">
+      判断规则：投 40 份 0–1 个一面 → 改简历与定位；一面 5 个 0 个进二面 → 练面试叙事；终面 3 个 0 offer → 重算薪资预期。
+    </div>
+  </div>
+
+  <footer>数据只存在这台电脑的浏览器里（localStorage）。换电脑前先「导出备份」。</footer>
+</div>
+
+<script>
+const KEY='jobtracker.v1';
+const TARGET={apply:10, refer:3, interview:2};
+const START='2026-11-27';
+
+const COMPANIES=[
+  {tier:'第一梯队 · 外资/头部酒水', items:[
+    ['保乐力加 Pernod Ricard','A'],['帝亚吉欧 Diageo','A'],['酩悦轩尼诗 LVMH','A'],
+    ['三得利 Suntory','A'],['朝日 Asahi','A'],['麒麟 Kirin','A'],['嘉士伯 Carlsberg','A'],
+    ['百威亚太','A'],['富邑/奔富 Treasury Wine','A'],['捷成饮料 Jebsen','A'],
+    ['美夏 Summergate','B'],['ASC 精品酒业','B'],['由西往东 EMW','B'],['葡道 Pudao','B']]},
+  {tier:'第二梯队 · 大型民营 F&B', items:[
+    ['农夫山泉','B'],['元气森林','B'],['东鹏饮料','B'],['伊利','B'],['蒙牛','B'],
+    ['青岛啤酒','B'],['华润雪花','B'],['绝味','B'],['海天','B']]},
+  {tier:'第三梯队 · 精品品牌/新消费', items:[
+    ['黄天鹅','B'],['小圃酿造','B'],['立吞','B'],['自自','B'],['大九酿造','B'],['牛啤堂','B'],
+    ['三顿半','C'],['永璞','C'],['Seesaw','C'],['林奇奇 AI 宠物','B']]},
+  {tier:'第四梯队 · 餐饮/零售/即时零售', items:[
+    ['海底捞','D'],['巴奴','D'],['太二','D'],['老乡鸡','D'],['必胜客中国','D'],['Wagas','D'],
+    ['新荣记','D'],['万豪/洲际','D'],['蜀海供应链','D'],['颐海国际','D'],
+    ['山姆','C'],['盒马','C'],['奥乐齐','C'],['全家','C'],['罗森','C'],
+    ['美团闪购','C'],['京东秒送','C']]}
+];
+
+const DAILY={
+  1:['筛 JD、建清单（8–10 家）','定制简历 3–4 份（只改首段和 bullet 顺序）','给 2 个前同事发近况，顺带问机会'],
+  2:['投递 2–3 份（优先内推）','跟进上周未回复的岗位','更新管道状态'],
+  3:['投递 2–3 份','和 1 个猎头同步进展','过一遍面试三问'],
+  4:['投递 2–3 份','约 1 场信息面试（不求职，只问岗位真相）','把新信息补进管道备注'],
+  5:['投递 1–2 份','本周复盘（30 分钟）：投了几份、回了几个、卡在哪','下周清单先建 5 家'],
+  6:['休息','补 1 篇行业内容或展会见闻'],
+  0:['休息','整理本周面试反馈']
+};
+
+let state=load();
+
+function load(){
+  try{
+    const s=JSON.parse(localStorage.getItem(KEY));
+    if(s&&s.jobs) return s;
+  }catch(e){}
+  return {jobs:[], checks:{}, custom:{}, co:{}};
+}
+function save(){ localStorage.setItem(KEY, JSON.stringify(state)); }
+
+function todayStr(d=new Date()){
+  const p=n=>String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`;
+}
+function weekStart(d=new Date()){
+  const x=new Date(d); const day=(x.getDay()+6)%7; x.setDate(x.getDate()-day);
+  x.setHours(0,0,0,0); return x;
+}
+function inThisWeek(dateStr){
+  if(!dateStr) return false;
+  const d=new Date(dateStr+'T00:00:00'); const ws=weekStart(); const we=new Date(ws); we.setDate(ws.getDate()+7);
+  return d>=ws && d<we;
+}
+
+/* ---------------- header ---------------- */
+function initHeader(){
+  const d=new Date(); const p=n=>String(n).padStart(2,'0');
+  const wd=['周日','周一','周二','周三','周四','周五','周六'][d.getDay()];
+  document.getElementById('today').textContent=`${d.getFullYear()} 年 ${d.getMonth()+1} 月 ${d.getDate()} 日 · ${wd}`;
+  document.getElementById('daytagname').textContent=wd;
+  const ws=weekStart(); const start=weekStart(new Date(START+'T00:00:00'));
+  const wk=Math.round((ws-start)/604800000)+1;
+  const we=new Date(ws); we.setDate(ws.getDate()+6);
+  document.getElementById('weekline').textContent=
+    `第 ${wk} 周（${ws.getMonth()+1}.${ws.getDate()}–${we.getMonth()+1}.${we.getDate()}） · 目标：每周 ${TARGET.apply} 份有效投递 / ${TARGET.refer} 个内推 / ${TARGET.interview} 个面试`;
+}
+
+/* ---------------- stats ---------------- */
+function jobAppliedThisWeek(j){
+  return j.status!=='待投' && inThisWeek(j.appliedAt);
+}
+function renderStats(){
+  const app=state.jobs.filter(jobAppliedThisWeek).length;
+  const ref=state.jobs.filter(j=>j.status!=='待投'&&inThisWeek(j.appliedAt)&&j.channel==='内推').length;
+  const int=state.jobs.filter(j=>['一面','二面','终面','Offer'].includes(j.status)).length;
+  const all=state.jobs.length;
+  setNum('s-app',app,'b-app',Math.min(100,app/TARGET.apply*100));
+  setNum('s-ref',ref,'b-ref',Math.min(100,ref/TARGET.refer*100));
+  setNum('s-int',int,'b-int',Math.min(100,int/4*100));
+  setNum('s-all',all,'b-all',Math.min(100,all/40*100));
+}
+function setNum(id,v,bar,pct){
+  document.getElementById(id).textContent=v;
+  document.getElementById(bar).style.width=pct+'%';
+}
+
+/* ---------------- tasks ---------------- */
+function renderTasks(){
+  const d=new Date(); const key=todayStr(d);
+  const wd=d.getDay();
+  const base=(DAILY[wd]||[]).map((t,i)=>({id:'d'+i, text:t}));
+  const custom=(state.custom[key]||[]).map((t,i)=>({id:'c'+i, text:t, custom:true}));
+  const all=[...base,...custom];
+  const ul=document.getElementById('tasks'); ul.innerHTML='';
+  all.forEach(t=>{
+    const checked=(state.checks[key]||[]).includes(t.id);
+    const li=document.createElement('li');
+    li.innerHTML=`<input type="checkbox" ${checked?'checked':''} onchange="toggleTask('${key}','${t.id}')">
+      <label class="${checked?'done':''}">${t.text}</label>`;
+    ul.appendChild(li);
+  });
+  if(!all.length) ul.innerHTML='<li style="color:#999">今天没有固定任务，休息。</li>';
+}
+function toggleTask(key,id){
+  state.checks[key]=state.checks[key]||[];
+  const i=state.checks[key].indexOf(id);
+  if(i>=0) state.checks[key].splice(i,1); else state.checks[key].push(id);
+  save(); renderTasks();
+}
+function addTask(){
+  const v=document.getElementById('newtask').value.trim(); if(!v) return;
+  const key=todayStr();
+  state.custom[key]=state.custom[key]||[]; state.custom[key].push(v);
+  document.getElementById('newtask').value='';
+  save(); renderTasks();
+}
+
+/* ---------------- pipeline ---------------- */
+const STAGES=['待投','已投','一面','二面','终面','Offer','已挂'];
+function addJob(){
+  const co=document.getElementById('f-co').value.trim();
+  const role=document.getElementById('f-role').value.trim();
+  if(!co||!role){ alert('公司、岗位都要填'); return; }
+  state.jobs.unshift({id:'j'+Date.now(), company:co, role, version:document.getElementById('f-ver').value,
+    channel:document.getElementById('f-ch').value, status:'待投', appliedAt:'', next:'', nextDate:'', note:''});
+  document.getElementById('f-co').value=''; document.getElementById('f-role').value='';
+  save(); renderPipe(); renderStats();
+}
+function renderPipe(){
+  const tb=document.getElementById('pipebody'); tb.innerHTML='';
+  state.jobs.forEach(j=>{
+    const tr=document.createElement('tr');
+    const overdue=j.nextDate && j.nextDate<todayStr() && !['Offer','已挂'].includes(j.status);
+    tr.innerHTML=`
+      <td><input value="${esc(j.company)}" onchange="upd('${j.id}','company',this.value)" style="width:100%"></td>
+      <td><input value="${esc(j.role)}" onchange="upd('${j.id}','role',this.value)" style="width:100%"></td>
+      <td><select onchange="upd('${j.id}','version',this.value)">
+        ${['A','B','C','D'].map(v=>`<option ${j.version===v?'selected':''}>${v}</option>`).join('')}</select></td>
+      <td><select onchange="upd('${j.id}','channel',this.value)">
+        ${['内推','猎头','官网','招聘App'].map(v=>`<option ${j.channel===v?'selected':''}>${v}</option>`).join('')}</select></td>
+      <td><select onchange="upd('${j.id}','status',this.value)">
+        ${STAGES.map(s=>`<option ${j.status===s?'selected':''}>${s}</option>`).join('')}</select>
+        <div><span class="pill s-${j.status}">${j.status}</span></div></td>
+      <td><input value="${esc(j.next)}" placeholder="下一步" onchange="upd('${j.id}','next',this.value)" style="width:100%"></td>
+      <td><input type="date" value="${j.nextDate||''}" onchange="upd('${j.id}','nextDate',this.value)"
+           style="width:100%;${overdue?'border-color:#c98':''}">
+           ${overdue?'<div class="warnline">已过期</div>':''}</td>
+      <td><button class="btn link" onclick="delJob('${j.id}')">删除</button></td>`;
+    tb.appendChild(tr);
+  });
+  document.getElementById('pipeempty').style.display=state.jobs.length?'none':'block';
+}
+function upd(id,key,val){
+  const j=state.jobs.find(x=>x.id===id); if(!j) return;
+  if(key==='status' && val!=='待投' && !j.appliedAt) j.appliedAt=todayStr();
+  if(key==='status' && val==='待投') j.appliedAt='';
+  j[key]=val; save(); renderPipe(); renderStats(); renderAdvice(); renderFunnel();
+}
+function delJob(id){
+  if(!confirm('删除这条记录？')) return;
+  state.jobs=state.jobs.filter(x=>x.id!==id); save(); renderPipe(); renderStats(); renderFunnel();
+}
+function esc(s){ return String(s||'').replace(/"/g,'&quot;'); }
+
+/* ---------------- companies ---------------- */
+function renderCompanies(){
+  const box=document.getElementById('colist'); box.innerHTML='';
+  COMPANIES.forEach(g=>{
+    const t=document.createElement('div'); t.className='tier'; t.textContent=g.tier; box.appendChild(t);
+    const grid=document.createElement('div'); grid.className='co';
+    g.items.forEach(([name,ver])=>{
+      const key=name;
+      const checked=!!state.co[key];
+      const el=document.createElement('div'); el.className='item';
+      el.innerHTML=`<input type="checkbox" ${checked?'checked':''} onchange="toggleCo('${name.replace(/'/g,"\\'")}')">
+        <span class="name">${name}</span><span class="ver">${ver}</span>
+        <button class="btn ghost mini" onclick="quickAdd('${name.replace(/'/g,"\\'")}','${ver}')">+</button>`;
+      grid.appendChild(el);
+    });
+    box.appendChild(grid);
+  });
+}
+function toggleCo(name){ state.co[name]=!state.co[name]; save(); renderCompanies(); }
+function quickAdd(name,ver){
+  document.getElementById('f-co').value=name;
+  document.getElementById('f-role').value='';
+  document.getElementById('f-ver').value=ver;
+  switchTab('pipe',document.querySelector('[data-tab="pipe"]'));
+  document.getElementById('f-role').focus();
+}
+
+/* ---------------- advice / funnel ---------------- */
+function renderAdvice(){
+  const app=state.jobs.filter(jobAppliedThisWeek).length;
+  const first=state.jobs.filter(j=>['一面','二面','终面','Offer'].includes(j.status)).length;
+  const el=document.getElementById('advice');
+  let msg='';
+  if(state.jobs.length===0) msg='先在「目标公司」里挑 3 家，加入管道。';
+  else if(app<TARGET.apply) msg=`本周还差 ${TARGET.apply-app} 份有效投递，先补量和内推。`;
+  else if(first===0 && state.jobs.filter(j=>j.status!=='待投').length>=15) msg='投了 15 份还没有一面：暂停加量，改简历首段和岗位匹配。';
+  else msg='节奏正常。保持每周 10 份 + 3 个内推。';
+  el.textContent=msg;
+}
+function renderFunnel(){
+  const total=state.jobs.length;
+  const applied=state.jobs.filter(j=>j.status!=='待投').length;
+  const c=s=>state.jobs.filter(j=>j.status===s).length;
+  const first=c('一面')+c('二面')+c('终面')+c('Offer');
+  const second=c('二面')+c('终面')+c('Offer');
+  const final=c('终面')+c('Offer');
+  const offer=c('Offer');
+  const f=document.getElementById('funnel');
+  f.innerHTML=`入库岗位 <b>${total}</b>　→　已投 <b>${applied}</b>　→　一面 <b>${first}</b>
+    →　二面 <b>${second}</b>　→　终面 <b>${final}</b>　→　Offer <b>${offer}</b>
+    <div style="color:#777;margin-top:6px">一面率：${applied?Math.round(first/applied*100):0}%　
+    二面转化：${first?Math.round(second/first*100):0}%</div>`;
+  const d=document.getElementById('diag');
+  let m='';
+  if(applied>=20 && first===0) m='问题在简历/定位：先把首段改成目标岗位的语言，再投。';
+  else if(first>=3 && second===0) m='问题在面试叙事：把“为什么创业又回企业”“没甲方 P&L”练到 90 秒能说完。';
+  else if(final>=2 && offer===0) m='问题在薪资或预期：提前算清总包底线，别在最后一轮才谈。';
+  else m='数据还不够判断，先累积到 15 份已投。';
+  d.textContent=m;
+}
+
+/* ---------------- tabs / io ---------------- */
+function switchTab(name,btn){
+  ['pipe','co','prep','review'].forEach(k=>{
+    document.getElementById('tab-'+k).classList.toggle('hide',k!==name);
+  });
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b===btn));
+}
+function exportData(){
+  const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob); a.download='求职看板备份-'+todayStr()+'.json'; a.click();
+}
+function importData(input){
+  const file=input.files[0]; if(!file) return;
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const s=JSON.parse(r.result);
+      if(!s.jobs) throw 0;
+      state=s; save(); renderAll(); alert('导入成功');
+    }catch(e){ alert('文件格式不对'); }
+  };
+  r.readAsText(file);
+}
+
+/* ---------------- boot ---------------- */
+function renderAll(){
+  renderTasks(); renderPipe(); renderStats(); renderCompanies();
+  renderAdvice(); renderFunnel();
+}
+initHeader(); renderAll();
+</script>
+</body>
+</html>
